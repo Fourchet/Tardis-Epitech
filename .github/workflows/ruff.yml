@@ -1,0 +1,16 @@
+name: "Ruff Linter Verification"
+on:
+  push:
+    paths:
+      - "**.py"
+      - "**.ipynb"
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Ruff
+      - run: |
+        pip install ruff
+      - name: Verify Python Files
+      - run: |
+        ruff check
