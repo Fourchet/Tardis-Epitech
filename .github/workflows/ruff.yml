@@ -8,6 +8,8 @@ jobs:
   ruff:
     runs-on: ubuntu-latest
     steps:
+      - name: "Ruff Linter Verification"
+        uses: actions/checkout@master
       - name: Install Ruff
         run: |
         pip install ruff
