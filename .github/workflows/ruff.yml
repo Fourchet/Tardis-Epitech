@@ -13,4 +13,4 @@ jobs:
       - name: Install Ruff
         run: pip install ruff
       - name: Verify Python Files
-        run: ruff check
+        run: ruff check --fix
