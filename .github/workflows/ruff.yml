@@ -11,8 +11,6 @@ jobs:
       - name: "Ruff Linter Verification"
         uses: actions/checkout@master
       - name: Install Ruff
-        run: |
-        pip install ruff
+        run: pip install ruff
       - name: Verify Python Files
-        run: |
-        ruff check
+        run: ruff check
