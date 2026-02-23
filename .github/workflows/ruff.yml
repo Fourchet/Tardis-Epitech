@@ -9,8 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Install Ruff
-      - run: |
+        run: |
         pip install ruff
       - name: Verify Python Files
-      - run: |
+        run: |
         ruff check
