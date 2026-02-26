@@ -135,12 +135,22 @@ def graph_timeDelay_perStations(Departure: bool, all: bool):
 st.title("Trains' delays predictions dashboard")
 st.header("About SNCF Trains dataset")
 
+# shows the filters on the left part
+with st.sidebar:    
+    st.header("Graphs filters", divider=True)
+    choice_graph = st.selectbox("Which graph do you want to see ? ", ["Distributions" , "Comparisons"])
 
-choice_graph = st.selectbox("Which graph do you want to see ? ", ["Distributions" , "Comparisons"])
+    if choice_graph == "Distributions":
+        parameter = st.selectbox("Do you want to see a distribution about time delays on all trains (True) or only time delays on delayed trains (False) ?", ["True", "False"])
+
+    elif choice_graph == "Comparisons":
+        parameter1 = st.selectbox("Do you want to see a comparisons where stations are departure (True) or arrival (False) ?", ["True", "False"])
+        parameter2 = st.selectbox("Do you want to see a comparisons about time delays on all trains (True) or only time delays on delayed trains (False) ?", ["True", "False"])
+
+
+# shows graph on the right side
 
 if choice_graph == "Distributions":
-    parameter = st.selectbox("Do you want to see a distribution about time delays on all trains (True) or only time delays on delayed trains (False) ?", ["True", "False"])
-
     # Logic that explains / prints every differents graph
     if parameter == "True":
         fig = graph_numberDelayedArrivals_perDelayTime(True)
@@ -151,9 +161,6 @@ if choice_graph == "Distributions":
     st.pyplot(fig)
 
 elif choice_graph == "Comparisons":
-    parameter1 = st.selectbox("Do you want to see a comparisons where stations are departure (True) or arrival (False) ?", ["True", "False"])
-    parameter2 = st.selectbox("Do you want to see a comparisons about time delays on all trains (True) or only time delays on delayed trains (False) ?", ["True", "False"])
-
     # Logic that explains / prints every differents graph
     if parameter1 == "True" and parameter2 == "True":
         fig = graph_timeDelay_perStations(True, True)
