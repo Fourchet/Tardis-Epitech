@@ -83,7 +83,7 @@ def graph_timeDelay_perStations(Departure: bool, all: bool):
         # check if station_state (= Gare d'arrivée or Gare de départ) is in our dict_delay_per_station ( that for every key (station's name), set the average time delay ( 'column_taken' ) for the station) , if yes take the old value for the key + the new average time delay, else set a new key as the station's name and set the average time delay we have as the value
 
         # check if station_state] (= Gare d'arrivée or Gare de départ) is in our dict_count that count for every station's name how many occurences we have, if yes +1 the value of the station_state , if not set a new key as the station's name and set "1" as the value 
-        if not station_state in dict_delay_per_station.keys():
+        if station_state not in dict_delay_per_station.keys():
             dict_delay_per_station[station_state] = column_taken
             dict_count[station_state] = 1
         else:
