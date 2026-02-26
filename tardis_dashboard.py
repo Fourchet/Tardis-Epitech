@@ -1,12 +1,12 @@
 import streamlit as st
 import pandas as pd
+import matplotlib.pyplot as plt
+import operator 
 
 #Import df
 df = pd.read_csv("cleaned_dataset.csv")
 
 #FUNCTIONS FOR GRAPHS
-
-import matplotlib.pyplot as plt
 
 # function that take a bool "all" True or False , if "all" is True it will show a graph retrieving data taking all trains even if they are not delayed 
 # else time delay for all trains delayed.
@@ -56,8 +56,7 @@ def graph_numberDelayedArrivals_perDelayTime(all : bool):
         ax.set_xlabel("Delay time (in minutes)")
         ax.set_ylabel('Number of delayed arrivals (per lines)')
         return fig
-
-import operator       
+    
 
 # function that take a bool "all" and "Departure" True or False , if "all" is True it will show a graph retrieving data taking all trains even if they are not delayed 
 # else time delay for all trains delayed.
