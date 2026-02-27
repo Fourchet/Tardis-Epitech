@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import operator 
-
+import numpy
 #Imports df
 df = pd.read_csv("cleaned_dataset.csv")
 
@@ -129,6 +129,51 @@ def graph_timeDelay_perStations(Departure: bool, all: bool):
         return fig
 
 
+def correlation():
+    y = df["Nombre de trains en retard au départ"].tolist()
+    x = df["Nombre de trains en retard à l'arrivée"].tolist()
+
+
+
+    x_list = []
+    y_list = []
+    line = []
+
+
+    for value in x:
+        if value >= 0:
+            x_list.append(value)
+        else:
+            x_list.append(0)
+        
+    for value in y:
+        if value >= 0:
+            y_list.append(value)
+        else:
+            x_list.append(0)
+            
+        
+    fig, ax = plt.subplots(figsize=(9, 9))
+
+
+    ax.scatter(x_list, y_list, s=60, alpha=0.7, edgecolors="k")
+
+
+
+
+    b, a = numpy.polyfit(x_list, y_list, deg=1)
+
+
+    xseq = numpy.linspace(0, 120, num=100)
+
+    ax.set_ylim(bottom=0, top=120)
+    ax.set_xlim(left=0, right=120)
+    ax.set_title("Trains catching up after departuring late")
+    ax.set_xlabel("Nombre de trains en retard à l'arrivée")
+    ax.set_ylabel("Nombre de trains en retard au départ")
+    ax.axline((0, 0), slope=1, c="r")
+    return fig
+
 #DASHBOARD GRAPHS LOGICS
 
 st.title("Trains delays representation")
@@ -137,7 +182,7 @@ st.header("Graphs")
 # shows the filters on the left part
 with st.sidebar:    
     st.header("Graphs filters", divider=True)
-    choice_graph = st.selectbox("Which graph do you want to see ? ", ["Distributions" , "Comparisons"])
+    choice_graph = st.selectbox("Which graph do you want to see ? ", ["Distributions" , "Comparisons", "Correlation"])
 
     if choice_graph == "Distributions":
         parameter = st.selectbox("Do you want to see a distribution about time delays on all trains (True) or only time delays on delayed trains (False) ?", ["True", "False"])
@@ -153,24 +198,32 @@ if choice_graph == "Distributions":
     # Logic that explains / prints every differents graph
     if parameter == "True":
         fig = graph_numberDelayedArrivals_perDelayTime(True)
-        st.write("")
+        st.write("Graph that shows the most common delays among french trains (all combined)")
     elif parameter == "False":
         fig = graph_numberDelayedArrivals_perDelayTime(False)
-        st.write("")
+        st.write("Graph that shows the most common delays among french trains that are already late from the departure (all combined)")
     st.pyplot(fig)
 
 elif choice_graph == "Comparisons":
     # Logic that explains / prints every differents graph
     if parameter1 == "True" and parameter2 == "True":
         fig = graph_timeDelay_perStations(True, True)
-        st.write(" ")
+        st.write("This graph shows the average delay rates of french trains (by departure stations)")
     elif parameter1 == "True" and parameter2 == "False":
         fig = graph_timeDelay_perStations(True, False)
-        st.write(" ")
+        st.write("This graph shows the average delay rates of already delayed french trains (by departure stations)")
     elif parameter1 == "False" and parameter2 == "True":
         fig = graph_timeDelay_perStations(False, True)
-        st.write(" ")
+        st.write("This graph shows the average delay rates of french trains (by arrival stations)")
     elif parameter1 == "False" and parameter2 == "False":
         fig = graph_timeDelay_perStations(False, False)
-        st.write(" ")
+        st.write("This graph shows the average delay rates of already delayed french trains (by departure stations)")
     st.pyplot(fig)
+    
+elif choice_graph == "Correlation":
+    # Logic that explains / prints every differents graph
+    st.write("Scatter graph that shows non-correlation between delay at departure and delay at arrival for a significant number of trains, it proves that a lot of trains will actually catch up after departuring late")
+    fig = correlation()
+    st.pyplot(fig)
+    
+        
