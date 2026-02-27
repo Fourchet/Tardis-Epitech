@@ -1,16 +1,80 @@
 import streamlit as st
+import pickle
+import pandas as pd
+import numpy as np
+import sklearn.preprocessing
+import sklearn.linear_model
 
+#labelencoder
+DF = pd.read_csv("cleaned_dataset.csv")
+df_copy = pd.read_csv("cleaned_dataset.csv")
+# Strings cannot be used to train our model, so we convert each unique string to a number (which is compatible with sklearn) using LabelEncoder
+LE = {}
+LE["Service"] = sklearn.preprocessing.LabelEncoder().fit(DF.Service)
+LE["Gare"] = sklearn.preprocessing.LabelEncoder().fit([*DF["Gare de départ"], *DF["Gare d'arrivée"]])
+LE["Date"] = sklearn.preprocessing.LabelEncoder().fit(DF.Date)
+DF["Service"] = LE["Service"].transform(DF.Service) # type: ignore
+DF["Gare de départ"] = LE["Gare"].transform(DF["Gare de départ"]) # type: ignore
+DF["Gare d'arrivée"] = LE["Gare"].transform(DF["Gare d'arrivée"]) # type: ignore
+DF["Date"] = pd.to_datetime(DF["Date"]).astype(int) / 10**9
+
+clf: sklearn.linear_model.LinearRegression = pickle.load(open("model.pkl", "rb"))
 #DASHBOARD
 
 st.title("Trains delays predictions")
 st.header("Machine learning predictions model")
-
+state = False
 with st.sidebar: 
     st.header("Predictions inputs", divider=True)
 
-    Depart_station = st.selectbox("Select a departure station: ", ('ANGERS_SAINT_LAUD', 'TOURS', 'DOUAI', 'POITIERS', 'LE_CREUSOT_MONTCEAU_MONTCHANIN', 'REIMS', 'SAINT_MALO', 'MACON_LOCHE', 'LAVAL', 'METZ', 'STUTTGART', 'PARIS_NORD', 'DUNKERQUE', 'CHAMBERY_CHALLES_LES_EAUX', 'SAINT_ETIENNE_CHATEAUCREUX', 'NANCY', 'VANNES', 'ST_MALO', 'LA_ROCHELLE_VILLE', 'PARIS_EST', 'ANGOULEME', 'MULHOUSE_VILLE', 'MARSEILLE_SAINT_CHARLES', 'ST_ETIENNE_CHATEAUCREUX', 'PARIS_MONTPARNASSE', 'ANNECY', 'LYON_PART_DIEU', 'GRENOBLE', 'AVIGNON_TGV', 'MARNE_LA_VALLEE', 'PARIS_LYON', 'BELLEGARDE_(AIN)', 'NIMES', 'FRANCFORT', 'BESANCON_FRANCHE_COMTE_TGV', 'MONTPELLIER', 'VALENCE_ALIXAN_TGV', 'DIJON_VILLE', 'BREST', 'MARSEILLE_ST_CHARLES', 'TOURCOING', 'MADRID', 'STRASBOURG', 'RENNES', 'NANTES', 'QUIMPER', 'LILLE', 'ZURICH', 'PARIS_VAUGIRARD', 'TOULOUSE_MATABIAU', 'GENEVE', 'TOULON', 'PERPIGNAN', 'NICE_VILLE', 'BARCELONA', 'LAUSANNE', 'BORDEAUX_ST_JEAN', 'ITALIE', 'AIX_EN_PROVENCE_TGV'))
+    Depart_station = st.selectbox("Select a departure station: ", df_copy['Gare de départ'].unique())
 
-    Arrival_station = st.selectbox("Select an arrival station:", ('ST_PIERRE_DES_CORPS', 'ANGERS_SAINT_LAUD', 'LE_MANS', 'ARRAS', 'TOURS', 'POITIERS', 'LE_CREUSOT_MONTCEAU_MONTCHANIN', 'DOUAI', 'PARIS_NORD', 'LAVAL', 'REIMS', 'METZ', 'PARIS_EST', 'SAINT_ETIENNE_CHATEAUCREUX', 'ANGOULEME', 'NANCY', 'PARIS_MONTPARNASSE', 'VALENCE_ALIXAN_TGV', 'VANNES', 'SAINT_MALO', 'LA_ROCHELLE_VILLE', 'MACON_LOCHE', 'BESANCON_FRANCHE_COMTE_TGV', 'ST_MALO', 'DUNKERQUE', 'BELLEGARDE_(AIN)', 'NIMES', 'DIJON_VILLE', 'AVIGNON_TGV', 'GRENOBLE', 'LAUSANNE', 'CHAMBERY_CHALLES_LES_EAUX', 'GENEVE', 'MULHOUSE_VILLE', 'STUTTGART', 'PARIS_LYON', 'FRANCFORT', 'LYON_PART_DIEU', 'RENNES', 'BORDEAUX_ST_JEAN', 'ZURICH', 'LILLE', 'STRASBOURG', 'MARNE_LA_VALLEE', 'MONTPELLIER', 'PARIS_VAUGIRARD', 'BREST', 'MADRID', 'NANTES', 'MARSEILLE_ST_CHARLES', 'AIX_EN_PROVENCE_TGV', 'ANNECY', 'TOULON', 'QUIMPER', 'TOURCOING', 'PERPIGNAN', 'BARCELONA', 'NICE_VILLE', 'TOULOUSE_MATABIAU', 'ITALIE'))
+    Arrival_station = st.selectbox("Select an arrival station:", df_copy["Gare d'arrivée"].unique())
 
     Date = st.date_input("Select a date:")
     Service = st.selectbox("Select a service:", ("National", "International"))
+
+    if st.button("Predict"):
+
+        state = True
+        service_encoded = LE["Service"].transform([Service])[0]
+        departure_gare_encoded = LE["Gare"].transform([Depart_station])[0]
+        arrival_gare_encoded = LE["Gare"].transform([Arrival_station])[0]
+        date_ts = pd.to_datetime(Date).timestamp()
+
+        row = DF[
+            (DF["Service"] == service_encoded) &
+            (DF["Gare de départ"] == departure_gare_encoded) &
+            (DF["Gare d'arrivée"] == arrival_gare_encoded)
+            ]
+        if row.empty:
+            row = DF[
+            (DF["Service"] == service_encoded) &
+            (DF["Gare d'arrivée"] == arrival_gare_encoded)
+            ]
+        elif row.empty:
+            st.stop()
+
+        row = row.iloc[0]   
+        
+        #all others features we need
+        Features = [
+            "Date", "Service",
+            "Gare de départ", "Gare d'arrivée",
+            "Durée moyenne du trajet", "Nombre de circulations prévues",
+            "Nombre de trains en retard au départ", "Retard moyen des trains en retard au départ",
+            "Retard moyen de tous les trains au départ", "Nombre de trains en retard à l'arrivée",
+            "Retard moyen des trains en retard à l'arrivée", "Nombre trains en retard > 15min",
+            "Retard moyen trains en retard > 15 (si liaison concurrencée par vol)",
+            "Nombre trains en retard > 30min", "Nombre trains en retard > 60min",
+            "Prct retard pour causes externes", "Prct retard pour cause infrastructure", "Prct retard pour cause gestion trafic", "Prct retard pour cause matériel roulant", "Prct retard pour cause gestion en gare et réutilisation de matériel", "Prct retard pour cause prise en compte voyageurs (affluence, gestions PSH, correspondances)"
+        ]
+        data = row[Features].to_numpy().reshape(1, -1)
+
+ 
+#Prediction
+if state :
+    prediction = clf.predict(data)
+    second_time = 60 // int(str(round(prediction[0], 2))[2:])
+    st.write()
+    st.success(f"For the travel {Depart_station} -> {Arrival_station}, the {str(Date)}, the predicted time delay is {round(prediction[0])} minutes and {second_time} secondes")
