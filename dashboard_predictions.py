@@ -57,7 +57,7 @@ with st.sidebar:
         elif row.empty:
             st.stop()
 
-        # calcultes a average for every features we need for the model of each rows
+        # calcultes a average for every value of each rows for every features
         avg_value = row.mean(numeric_only=True)
 
         features = {
