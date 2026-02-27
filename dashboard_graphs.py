@@ -137,7 +137,7 @@ def correlation():
 
     x_list = []
     y_list = []
-    line = []
+
 
 
     for value in x:
@@ -164,7 +164,7 @@ def correlation():
     b, a = numpy.polyfit(x_list, y_list, deg=1)
 
 
-    xseq = numpy.linspace(0, 120, num=100)
+
 
     ax.set_ylim(bottom=0, top=120)
     ax.set_xlim(left=0, right=120)
