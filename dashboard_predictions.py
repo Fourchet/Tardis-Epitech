@@ -1,7 +1,6 @@
 import streamlit as st
 import pickle
 import pandas as pd
-import numpy as np
 import sklearn.preprocessing
 import sklearn.linear_model
 
