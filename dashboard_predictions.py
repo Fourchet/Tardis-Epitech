@@ -42,6 +42,9 @@ with st.sidebar:
         arrival_gare_encoded = LE["Gare"].transform([Arrival_station])[0]
         date_ts = pd.to_datetime(Date).timestamp()
 
+        # write for debug : 
+        # st.write(service_encoded, departure_gare_encoded, arrival_gare_encoded, date_ts)
+
         row = DF[
             (DF["Service"] == service_encoded) &
             (DF["Gare de départ"] == departure_gare_encoded) &
@@ -55,24 +58,37 @@ with st.sidebar:
         elif row.empty:
             st.stop()
 
-        row = row.iloc[0]   
-        
-        #all others features we need
-        Features = [
-            "Date", "Service",
-            "Gare de départ", "Gare d'arrivée",
-            "Durée moyenne du trajet", "Nombre de circulations prévues",
-            "Nombre de trains en retard au départ", "Retard moyen des trains en retard au départ",
-            "Retard moyen de tous les trains au départ", "Nombre de trains en retard à l'arrivée",
-            "Retard moyen des trains en retard à l'arrivée", "Nombre trains en retard > 15min",
-            "Retard moyen trains en retard > 15 (si liaison concurrencée par vol)",
-            "Nombre trains en retard > 30min", "Nombre trains en retard > 60min",
-            "Prct retard pour causes externes", "Prct retard pour cause infrastructure", "Prct retard pour cause gestion trafic", "Prct retard pour cause matériel roulant", "Prct retard pour cause gestion en gare et réutilisation de matériel", "Prct retard pour cause prise en compte voyageurs (affluence, gestions PSH, correspondances)"
-        ]
-        data = row[Features].to_numpy().reshape(1, -1)
+        # calcultes a average for every features we need for the model of each rows
+        avg_value = row.mean(numeric_only=True)
+
+        features = {
+            "Date": date_ts,
+            "Service": service_encoded,
+            "Gare de départ": departure_gare_encoded,
+            "Gare d'arrivée": arrival_gare_encoded,
+            "Durée moyenne du trajet": avg_value["Durée moyenne du trajet"],
+            "Nombre de circulations prévues": avg_value["Nombre de circulations prévues"],
+            "Nombre de trains en retard au départ": avg_value["Nombre de trains en retard au départ"],
+            "Retard moyen des trains en retard au départ": avg_value["Retard moyen des trains en retard au départ"],
+            "Retard moyen de tous les trains au départ": avg_value["Retard moyen de tous les trains au départ"],
+            "Nombre de trains en retard à l'arrivée": avg_value["Nombre de trains en retard à l'arrivée"],
+            "Retard moyen des trains en retard à l'arrivée": avg_value["Retard moyen des trains en retard à l'arrivée"],
+            "Nombre trains en retard > 15min": avg_value["Nombre trains en retard > 15min"],
+            "Retard moyen trains en retard > 15 (si liaison concurrencée par vol)": avg_value["Retard moyen trains en retard > 15 (si liaison concurrencée par vol)"],
+            "Nombre trains en retard > 30min": avg_value["Nombre trains en retard > 30min"],
+            "Nombre trains en retard > 60min": avg_value["Nombre trains en retard > 60min"],
+            "Prct retard pour causes externes": avg_value["Prct retard pour causes externes"],
+            "Prct retard pour cause infrastructure": avg_value["Prct retard pour cause infrastructure"],
+            "Prct retard pour cause gestion trafic": avg_value["Prct retard pour cause gestion trafic"],
+            "Prct retard pour cause matériel roulant": avg_value["Prct retard pour cause matériel roulant"],
+            "Prct retard pour cause gestion en gare et réutilisation de matériel": avg_value["Prct retard pour cause gestion en gare et réutilisation de matériel"],
+            "Prct retard pour cause prise en compte voyageurs (affluence, gestions PSH, correspondances)": avg_value["Prct retard pour cause prise en compte voyageurs (affluence, gestions PSH, correspondances)"]
+        }
+
+        data = pd.DataFrame([features])
 
  
-#Prediction
+#Prediction with all features
 if state :
     prediction = clf.predict(data)
     second_time = 60 // int(str(round(prediction[0], 2))[2:])
